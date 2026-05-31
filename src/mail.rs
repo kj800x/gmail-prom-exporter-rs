@@ -76,10 +76,7 @@ pub trait ParseForMetrics {
 impl ParseForMetrics for MailAddrList {
     fn first_single_mailer(&self) -> Option<SingleInfo> {
         for addr in self.iter() {
-            match addr {
-                MailAddr::Single(x) => return Some(x.clone()),
-                _ => {}
-            }
+            if let MailAddr::Single(x) = addr { return Some(x.clone()) }
         }
 
         None
@@ -94,19 +91,12 @@ impl ParseForMetrics for MailAddrList {
     }
 
     fn first_domain(&self) -> Option<String> {
-        if let Some(first) = self.first_address() {
-            Some(
-                first
+        self.first_address().map(|first| first
                     .split("@")
-                    .into_iter()
                     .last()
                     .unwrap()
                     .to_lowercase()
-                    .to_owned(),
-            )
-        } else {
-            None
-        }
+                    .to_owned())
     }
 
     fn first_display_name(&self) -> Option<String> {
@@ -326,7 +316,7 @@ impl MailClient {
         for message in listing {
             let res = loop {
                 let res = client
-                    .get(&format!(
+                    .get(format!(
                         "https://www.googleapis.com/gmail/v1/users/me/messages/{}",
                         message.id
                     ))
@@ -355,7 +345,7 @@ impl MailClient {
             }
 
             let json: MessageDetails = serde_json::from_value(res).unwrap();
-            let usable = UsableMessageDetails::from(json, &labels);
+            let usable = UsableMessageDetails::from(json, labels);
 
             results.push(usable);
         }
