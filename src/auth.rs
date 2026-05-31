@@ -178,10 +178,6 @@ impl GoogleAuth {
     }
 
     pub async fn needs_refresh(json: &Value) -> bool {
-        if json["error"]["code"] == 401 {
-            true
-        } else {
-            false
-        }
+        json["error"]["code"] == 401
     }
 }
